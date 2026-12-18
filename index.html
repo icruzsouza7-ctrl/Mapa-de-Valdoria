@@ -1,130 +1,104 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mapa de Valdoria</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { height: 100vh; display: flex; flex-direction: column-reverse; overflow: hidden; background: #e5e3df; color: #202124; }
-    body.night { background: #12161f; color: #e8eaed; }
-    #sidebar { width: 100%; height: 52vh; background: #fff; z-index: 20; display: flex; flex-direction: column; box-shadow: 0 -2px 12px rgba(0,0,0,0.2); }
-    body.night #sidebar { background: #1e222d; }
-    @media (min-width: 769px) {
-      body { flex-direction: row; }
-      #sidebar { width: 390px; height: 100vh; }
-    }
-    .header { padding: 12px; border-bottom: 1px solid #dadce0; }
-    body.night .header { border-color: #3c4043; }
-    .search { width: 100%; padding: 10px 14px; border-radius: 20px; border: 1px solid #dadce0; font-size: 14px; outline: none; background: transparent; color: inherit; }
-    .btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-    .btn { padding: 6px 12px; border-radius: 16px; border: 1px solid #dadce0; background: #f8f9fa; font-size: 12px; font-weight: bold; cursor: pointer; color: #3c4043; }
-    body.night .btn { background: #282d3b; border-color: #3c4043; color: #e8eaed; }
-    .btn.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
-    #panel { flex: 1; overflow-y: auto; padding: 12px; }
-    .card { border: 1px solid #dadce0; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
-    body.night .card { border-color: #3c4043; background: #252a37; }
-    .badge { padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: bold; }
-    .b-low { background: #e6f4ea; color: #137333; }
-    .b-med { background: #fef7e0; color: #b06000; }
-    .b-high { background: #fce8e6; color: #c5221f; }
-    .b-ext { background: #3c0919; color: #ff8a80; }
-    .sec { margin-top: 10px; padding-top: 8px; border-top: 1px solid #dadce0; font-size: 13px; line-height: 1.4; }
-    body.night .sec { border-color: #3c4043; }
-    .lbl { font-size: 11px; font-weight: bold; color: #5f6368; text-transform: uppercase; margin-bottom: 2px; }
-    body.night .lbl { color: #9aa0a6; }
-    .rbox { background: #f1f3f4; padding: 10px; border-radius: 10px; margin-bottom: 12px; }
-    body.night .rbox { background: #282d3b; }
-    select { width: 100%; padding: 8px; border-radius: 8px; margin-top: 6px; border: 1px solid #dadce0; background: #fff; color: #202124; }
-    body.night select { background: #1e222d; color: #e8eaed; border-color: #3c4043; }
-    #mapWrap { flex: 1; position: relative; overflow: hidden; touch-action: none; background: #e8ece6; }
-    body.night #mapWrap { background: #161b26; }
-    #world { width: 1000px; height: 800px; position: absolute; transform-origin: 0 0; }
-    .zone { position: absolute; border-radius: 14px; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; font-size: 11px; font-weight: bold; color: rgba(0,0,0,0.45); letter-spacing: 1px; border: 2px solid rgba(0,0,0,0.1); }
-    body.night .zone { color: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.1); }
-    .pin { position: absolute; transform: translate(-50%, -50%); cursor: pointer; text-align: center; z-index: 10; }
-    .pin-dot { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; margin: 0 auto; box-shadow: 0 3px 8px rgba(0,0,0,0.35); transition: transform 0.2s; }
-    .pin.sel .pin-dot { transform: scale(1.35); box-shadow: 0 0 0 6px rgba(26,115,232,0.35); }
-    .pin-lbl { background: rgba(255,255,255,0.92); color: #202124; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: bold; margin-top: 3px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
-    body.night .pin-lbl { background: rgba(30,34,45,0.92); color: #fff; }
-    .zctrls { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
-    .zbtn { width: 38px; height: 38px; border-radius: 8px; border: none; background: #fff; font-size: 20px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3); cursor: pointer; }
-    body.night .zbtn { background: #282d3b; color: #fff; }
-    .legend { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92); padding: 8px 10px; border-radius: 8px; font-size: 10px; z-index: 15; pointer-events: none; line-height: 1.5; }
-    body.night .legend { background: rgba(30,34,45,0.92); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mapa de Valdoria</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{height:100vh;display:flex;flex-direction:column-reverse;overflow:hidden;background:#e5e3df;color:#202124}
+body.night{background:#12161f;color:#e8eaed}
+#side{width:100%;height:52vh;background:#fff;z-index:20;display:flex;flex-direction:column;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+body.night #side{background:#1e222d}
+@media(min-width:769px){body{flex-direction:row}#side{width:380px;height:100vh}}
+.top{padding:10px;border-bottom:1px solid #dadce0}
+body.night .top{border-color:#3c4043}
+.q{width:100%;padding:9px 14px;border-radius:20px;border:1px solid #dadce0;font-size:14px;background:transparent;color:inherit;outline:none}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.b{padding:6px 11px;border-radius:15px;border:1px solid #dadce0;background:#f8f9fa;font-size:12px;font-weight:700;cursor:pointer;color:#3c4043}
+body.night .b{background:#282d3b;border-color:#3c4043;color:#e8eaed}
+.b.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
+#pan{flex:1;overflow-y:auto;padding:12px}
+.card{border:1px solid #dadce0;border-radius:10px;padding:11px;margin-bottom:9px;cursor:pointer}
+body.night .card{border-color:#3c4043;background:#252a37}
+.bdg{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
+.low{background:#e6f4ea;color:#137333}.med{background:#fef7e0;color:#b06000}.high{background:#fce8e6;color:#c5221f}.ext{background:#3c0919;color:#ff8a80}
+.sec{margin-top:9px;padding-top:8px;border-top:1px solid #dadce0;font-size:13px;line-height:1.4}
+body.night .sec{border-color:#3c4043}
+.lbl{font-size:10px;font-weight:700;color:#5f6368;text-transform:uppercase;margin-bottom:2px}
+.rbox{background:#f1f3f4;padding:10px;border-radius:10px;margin-bottom:10px}
+body.night .rbox{background:#282d3b}
+select{width:100%;padding:7px;border-radius:8px;margin-top:5px;border:1px solid #dadce0;background:#fff;color:#202124}
+body.night select{background:#1e222d;color:#e8eaed;border-color:#3c4043}
+#wrap{flex:1;position:relative;overflow:hidden;touch-action:none;background:#e8ece6}
+body.night #wrap{background:#161b26}
+#world{width:1000px;height:800px;position:absolute;transform-origin:0 0}
+.zn{position:absolute;border-radius:12px;text-align:center;padding-top:8px;font-size:11px;font-weight:700;color:rgba(0,0,0,.45);border:2px solid rgba(0,0,0,.1)}
+body.night .zn{color:rgba(255,255,255,.4)}
+.pin{position:absolute;transform:translate(-50%,-50%);cursor:pointer;text-align:center;z-index:10}
+.dot{width:28px;height:28px;border-radius:50%;border:3px solid #fff;margin:0 auto;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pin.sel .dot{transform:scale(1.3);box-shadow:0 0 0 6px rgba(26,115,232,.35)}
+.plbl{background:rgba(255,255,255,.94);color:#202124;padding:2px 7px;border-radius:8px;font-size:11px;font-weight:700;margin-top:3px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+body.night .plbl{background:rgba(30,34,45,.94);color:#fff}
+.zc{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:15}
+.zb{width:38px;height:38px;border-radius:8px;border:none;background:#fff;font-size:20px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
+body.night .zb{background:#282d3b;color:#fff}
+.leg{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);padding:7px 9px;border-radius:8px;font-size:10px;z-index:15;pointer-events:none;line-height:1.4}
+body.night .leg{background:rgba(30,34,45,.92)}
+</style>
 </head>
 <body>
-  <div id="sidebar">
-    <div class="header">
-      <input class="search" id="q" placeholder="Buscar locais em Valdoria..." />
-      <div class="btns">
-        <button class="btn active" id="bAll">Todas as Regiões</button>
-        <button class="btn" id="bCamp">⛺ Acampamentos</button>
-        <button class="btn" id="bNight">☀️ Modo Dia</button>
-      </div>
-    </div>
-    <div id="panel"></div>
-  </div>
-
-  <div id="mapWrap">
-    <div class="legend">
-      <strong>Índice de Perigo</strong><br/>
-      🟢 Baixo &nbsp; 🟡 Moderado<br/>
-      🔴 Alto &nbsp;&nbsp;&nbsp; 🟣 Extremo
-    </div>
-    <div id="world">
-      <div class="zone" style="left:220px;top:20px;width:560px;height:180px;background:#cfd8dc;">MONTANHAS ETERNAS (NORTE)</div>
-      <div class="zone" style="left:40px;top:215px;width:300px;height:270px;background:#dcedc8;">VALE DOS RIOS (OESTE)</div>
-      <div class="zone" style="left:355px;top:235px;width:290px;height:230px;background:#f5e6d3;">CENTRO DO REINO</div>
-      <div class="zone" style="left:660px;top:215px;width:300px;height:280px;background:#c8d6c3;">NOCTHAR (LESTE)</div>
-      <div class="zone" style="left:60px;top:500px;width:300px;height:220px;background:#e1d5e7;">TERRAS ANTIGAS (SO)</div>
-      <div class="zone" style="left:640px;top:510px;width:300px;height:210px;background:#d0e8d0;">ELARION (SE)</div>
-      <div class="zone" style="left:310px;top:620px;width:380px;height:160px;background:#d1c4e9;">DOMÍNIOS SOBRENATURAIS (SUL)</div>
-      <canvas id="lines" width="1000" height="800" style="position:absolute;left:0;top:0;pointer-events:none;"></canvas>
-      <div id="pins"></div>
-    </div>
-    <div class="zctrls">
-      <button class="zbtn" id="zIn">+</button>
-      <button class="zbtn" id="zOut">−</button>
-      <button class="zbtn" id="zRes" style="font-size:15px;">⌖</button>
+<div id="side">
+  <div class="top">
+    <input class="q" id="q" placeholder="Buscar locais em Valdoria...">
+    <div class="row">
+      <button class="b on" id="bAll">Todas as Regiões</button>
+      <button class="b" id="bCamp">⛺ Acampamentos</button>
+      <button class="b" id="bNight">☀️ Modo Dia</button>
     </div>
   </div>
-
-  <script>
-    var DATA = [
-      { id: "castle", name: "Castelo de Valdoria", reg: "Centro", sub: "Colina Real, Vila, Jardins, Praça", x: 500, y: 350, dDay: "Baixo (Nível 1)", dNight: "Baixo (Nível 2)", cls: "b-low", col: "#34a853",
-        creatures: "Grifos Reais de patrulha, cavalos de guerra, raposas urbanas.",
-        gear: "Passe de trânsito real, capa leve, moedas de prata.",
-        weather: "Ameno e limpo o ano todo; névoa leve na Colina Real na primavera.",
-        prices: "Estalagem: 5 Pratas | Rações: 1 Prata | Cavalo: 15 Pratas",
-        camp: "Pátio dos Peregrinos (Vigiado 24h, gratuito).",
-        desc: "Capital fortificada e coração político de Valdoria onde todas as estradas se encontram." },
-      { id: "mountains", name: "Montanhas Eternas", reg: "Norte", sub: "Fortaleza, Mosteiro, Passagem dos Reis", x: 500, y: 110, dDay: "Alto (Nível 4)", dNight: "Extremo (Nível 5)", cls: "b-high", col: "#ea4335",
-        creatures: "Serpes de Gelo, Trolls das Rochas, Espreitadores da Neve.",
-        gear: "Capa térmica de pele, grampos de escalada, óleo inflamável.",
-        weather: "Nevascas severas na Passagem dos Reis; noites abaixo de zero.",
-        prices: "Tônico do Mosteiro: 25 Pratas | Roupa de frio: 40 Pratas",
-        camp: "Santuário do Alto Mosteiro (Lareira aquecida e runas).",
-        desc: "Picos nevados que guardam a fronteira norte." },
-      { id: "valley", name: "Vale dos Rios", reg: "Oeste", sub: "Campos e Vilas", x: 190, y: 350, dDay: "Baixo (Nível 1)", dNight: "Moderado (Nível 3)", cls: "b-low", col: "#34a853",
-        creatures: "Kelpies do rio, javalis selvagens, garças gigantes.",
-        gear: "Botas impermeáveis, linha de pesca, lanterna.",
-        weather: "Brisas quentes e chuvas rápidas à tarde.",
-        prices: "Pão e queijo: 2 Cobres | Balsa: 3 Pratas",
-        camp: "Comunidade de Millbrook (Praça amigável perto da taverna).",
-        desc: "Vale agrícola fértil com vilas pacíficas e rios navegáveis." },
-      { id: "nocthar", name: "Nocthar (Floresta Proibida)", reg: "Leste", sub: "Floresta Proibida, Copa Profunda", x: 810, y: 350, dDay: "Alto (Nível 4)", dNight: "Extremo (Nível 5)", cls: "b-high", col: "#ea4335",
-        creatures: "Espreitadores das Sombras, Aranhas-Espinho, Entes Ocos, Lobos Terríveis.",
-        gear: "Lanterna de Pedra Solar, antídotos, lâmina de prata, bússola.",
-        weather: "Neblina crepuscular perpétua e umidade densa de esporos.",
-        prices: "Antídoto: 50 Pratas | Guia patrulheiro: 80 Pratas",
-        camp: "Torre de Vigia Posto 4 (Plataforma elevada com tochas).",
-        desc: "Floresta proibida onde o sol mal atravessa as copas. Sair da trilha é fatal." },
-      { id: "ancient", name: "Terras Antigas", reg: "Sudoeste", sub: "Ruínas e Templos", x: 210, y: 610, dDay: "Moderado (Nível 3)", dNight: "Alto (Nível 4)", cls: "b-med", col: "#fbbc04",
-        creatures: "Sentinelas de Pedra, Basiliscos da Areia, Espectros de Tumbas.",
-        gear: "Corda e gancho, giz, amuleto contra maldições.",
-        weather: "Tardes secas e escaldantes e noites geladas.",
-        prices: "Avaliação de relíquia: 10 Pratas | Cantil selado: 4 Pratas",
-        camp: "Acampamento do Obelisco Submerso (Alcova de pedra protegida).",
-        desc: "Templos em ruínas com magia antiga e câmaras subterrâneas." },
+  <div id="pan"></div>
+</div>
+<div id="wrap">
+  <div class="leg"><b>Índice de Perigo</b><br>🟢 Baixo 🟡 Moderado<br>🔴 Alto 🟣 Extremo</div>
+  <div id="world">
+    <div class="zn" style="left:220px;top:20px;width:560px;height:180px;background:#cfd8dc">MONTANHAS ETERNAS (NORTE)</div>
+    <div class="zn" style="left:40px;top:215px;width:300px;height:270px;background:#dcedc8">VALE DOS RIOS (OESTE)</div>
+    <div class="zn" style="left:355px;top:235px;width:290px;height:230px;background:#f5e6d3">CENTRO DO REINO</div>
+    <div class="zn" style="left:660px;top:215px;width:300px;height:280px;background:#c8d6c3">NOCTHAR (LESTE)</div>
+    <div class="zn" style="left:60px;top:500px;width:300px;height:220px;background:#e1d5e7">TERRAS ANTIGAS (SO)</div>
+    <div class="zn" style="left:640px;top:510px;width:300px;height:210px;background:#d0e8d0">ELARION (SE)</div>
+    <div class="zn" style="left:310px;top:620px;width:380px;height:160px;background:#d1c4e9">DOMÍNIOS SOBRENATURAIS (SUL)</div>
+    <canvas id="cv" width="1000" height="800" style="position:absolute;left:0;top:0;pointer-events:none"></canvas>
+    <div id="pins"></div>
+  </div>
+  <div class="zc">
+    <button class="zb" id="z1">+</button>
+    <button class="zb" id="z2">−</button>
+    <button class="zb" id="z0" style="font-size:15px">⌖</button>
+  </div>
+</div>
+<script>
+var D=[
+{id:"castle",n:"Castelo de Valdoria",r:"Centro",s:"Colina Real, Vila, Jardins, Praça",x:500,y:350,d1:"Baixo (Nível 1)",d2:"Baixo (Nível 2)",c:"low",k:"#34a853",cr:"Grifos Reais, cavalos de guerra, raposas.",eq:"Passe real, capa leve, moedas de prata.",cl:"Ameno o ano todo; névoa leve na primavera.",pr:"Estalagem: 5 Pratas | Rações: 1 Prata",ac:"Pátio dos Peregrinos (Vigiado 24h).",ds:"Capital fortificada e coração político de Valdoria."},
+{id:"mountains",n:"Montanhas Eternas",r:"Norte",s:"Fortaleza, Mosteiro, Passagem dos Reis",x:500,y:110,d1:"Alto (Nível 4)",d2:"Extremo (Nível 5)",c:"high",k:"#ea4335",cr:"Serpes de Gelo, Trolls, Espreitadores da Neve.",eq:"Capa térmica de pele, grampos, óleo inflamável.",cl:"Nevascas severas e noites abaixo de zero.",pr:"Tônico do Mosteiro: 25 Pratas | Roupa frio: 40 Pratas",ac:"Santuário do Alto Mosteiro (Lareira e runas).",ds:"Picos nevados que guardam a fronteira norte."},
+{id:"valley",n:"Vale dos Rios",r:"Oeste",s:"Campos e Vilas",x:190,y:350,d1:"Baixo (Nível 1)",d2:"Moderado (Nível 3)",c:"low",k:"#34a853",cr:"Kelpies do rio, javalis selvagens, garças gigantes.",eq:"Botas impermeáveis, linha de pesca, lanterna.",cl:"Brisas quentes e chuvas rápidas à tarde.",pr:"Pão e queijo: 2 Cobres | Balsa: 3 Pratas",ac:"Comunidade de Millbrook (Praça perto da taverna).",ds:"Vale agrícola fértil com vilas pacíficas."},
+{id:"nocthar",n:"Nocthar (Floresta Proibida)",r:"Leste",s:"Floresta Proibida, Copa Profunda",x:810,y:350,d1:"Alto (Nível 4)",d2:"Extremo (Nível 5)",c:"high",k:"#ea4335",cr:"Espreitadores das Sombras, Aranhas-Espinho, Entes.",eq:"Lanterna Solar, antídotos, lâmina de prata, bússola.",cl:"Neblina perpétua e umidade densa de esporos.",pr:"Antídoto: 50 Pratas | Guia patrulheiro: 80 Pratas",ac:"Torre de Vigia Posto 4 (Plataforma com tochas).",ds:"Floresta proibida densa. Sair da trilha é fatal."},
+{id:"ancient",n:"Terras Antigas",r:"Sudoeste",s:"Ruínas e Templos",x:210,y:610,d1:"Moderado (Nível 3)",d2:"Alto (Nível 4)",c:"med",k:"#fbbc04",cr:"Sentinelas de Pedra, Basiliscos, Espectros.",eq:"Corda e gancho, giz, amuleto contra maldições.",cl:"Tardes secas escaldantes e noites geladas.",pr:"Avaliação de relíquia: 10 Pratas | Cantil: 4 Pratas",ac:"Acampamento do Obelisco Submerso.",ds:"Templos em ruínas com magia antiga e câmaras."},
+{id:"elarion",n:"Elarion",r:"Sudeste",s:"Reino Aliado",x:790,y:615,d1:"Baixo (Nível 1)",d2:"Baixo (Nível 2)",c:"low",k:"#34a853",cr:"Cervos Élficos, Falcões Prateados, Espíritos.",eq:"Brasão diplomático ou manifesto comercial.",cl:"Céu limpo e ensolarado com brisas costeiras.",pr:"Poção élfica: 30 Pratas | Manto de seda: 45 Pratas",ac:"Pavilhão da Luz Estelar (Casa diplomática).",ds:"Reino aliado famoso por artesãos e paz."},
+{id:"supernatural",n:"Domínios Sobrenaturais",r:"Sul",s:"Sangrantis, Alcateia Lunar, Bosque Místico",x:500,y:700,d1:"Extremo (Nível 5)",d2:"Letal (Nível 5+)",c:"ext",k:"#9c27b0",cr:"Vampiros de Sangrantis, Lobisomens, Banshees.",eq:"Armas de prata, acônito, talismã sanguíneo.",cl:"Névoa carmesim de lua de sangue e neblina.",pr:"Flechas de prata: 60 Pratas | Acônito: 75 Pratas",ac:"Santuário da Encruzilhada Neutra (Trégua).",ds:"Terras governadas por vampiros e lobisomens."}
+];
+var sel=null,cmp=false,ngt=false,sc=0.4,px=0,py=0,drg=false,sx=0,sy=0,rf="castle",rt="";
+var w=document.getElementById("world"),wr=document.getElementById("wrap"),pn=document.getElementById("pan"),pe=document.getElementById("pins"),cx=document.getElementById("cv").getContext("2d");
+function tf(){w.style.transform="translate("+px+"px,"+py+"px) scale("+sc+")"}
+function ctr(){sc=wr.clientWidth<600?0.36:0.7;px=(wr.clientWidth/2)-(500*sc);py=(wr.clientHeight/2)-(400*sc);tf()}
+wr.onmousedown=function(e){drg=true;sx=e.clientX-px;sy=e.clientY-py};
+window.onmousemove=function(e){if(drg){px=e.clientX-sx;py=e.clientY-sy;tf()}};
+window.onmouseup=function(){drg=false};
+wr.addEventListener("touchstart",function(e){if(e.touches.length===1){var t=e.touches.item(0);drg=true;sx=t.clientX-px;sy=t.clientY-py}},{passive:true});
+window.addEventListener("touchmove",function(e){if(drg&&e.touches.length===1){var t=e.touches.item(0);px=t.clientX-sx;py=t.clientY-sy;tf()}},{passive:true});
+window.addEventListener("touchend",function(){drg=false});
+document.getElementById("z1").onclick=function(){sc=Math.min(1.6,sc+0.12);tf()};
+document.getElementById("z2").onclick=function(){sc=Math.max(0.25,sc-0.12);tf()};
+document.getElementById("z0").onclick=ctr;
+document.getElementById("bAll").onclick=function(){sel=null;rt="";lines();pins();panel()};
