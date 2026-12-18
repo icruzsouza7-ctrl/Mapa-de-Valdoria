@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valdoria locations — Interactive GPS Map</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { height: 100vh; display: flex; overflow: hidden; background: #e5e3df; color: #202124; }
+    body.night-mode { background: #12161f; color: #e8eaed; }
+
+    /* Sidebar (Google Maps Style) */
+    #sidebar {
+      width: 390px; max-width: 100vw; height: 100vh; background: #fff; z-index: 20;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.18); display: flex; flex-direction: column;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.night-mode #sidebar { background: #1e222d; box-shadow: 2px 0 16px rgba(0,0,0,0.6); }
+
+    .search-header { padding: 14px; border-bottom: 1px solid #dadce0; }
+    body.night-mode .search-header { border-bottom-color: #3c4043; }
+
+    .search-box {
+      display: flex; align-items: center; background: #fff; border: 1px solid #dadce0;
+      border-radius: 24px; padding: 8px 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    body.night-mode .search-box { background: #282d3b; border-color: #3c4043; }
+    .search-box input {
+      border: none; outline: none; flex: 1; font-size: 15px; background: transparent; color: inherit;
+    }
+
+    .controls-row {
+      display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 6px 12px; border-radius: 16px; border: 1px solid #dadce0; background: #f8f9fa;
+      font-size: 12px; font-weight: 600; cursor: pointer; color: #3c4043; transition: all 0.2s;
+    }
+    body.night-mode .pill-btn { background: #282d3b; border-color: #3c4043; color: #e8eaed; }
+    .pill-btn.active { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+    .pill-btn.night-active { background: #673ab7; color: #fff; border-color: #673ab7; }
+
+    #panel-content { flex: 1; overflow-y: auto; padding: 16px; }
+    .region-card {
+      border: 1px solid #dadce0; border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    body.night-mode .region-card { border-color: #3c4043; background: #252a37; }
+    .region-card:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .danger-low { background: #e6f4ea; color: #137333; }
+    .danger-med { background: #fef7e0; color: #b06000; }
+    .danger-high { background: #fce8e6; color: #c5221f; }
+    .danger-extreme { background: #3c0919; color: #ff8a80; }
+
+    .detail-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #dadce0; }
+    body.night-mode .detail-section { border-top-color: #3c4043; }
+    .detail-label { font-size: 11px; font-weight: 700; color: #5f6368; text-transform: uppercase; margin-bottom: 4px; }
+    body.night-mode .detail-label { color: #9aa0a6; }
+    .detail-text { font-size: 13.5px; line-height: 1.45; }
+
+    /* Route Planner Box */
+    .route-box {
+      background: #f1f3f4; padding: 12px; border-radius: 12px; margin-bottom: 14px;
+    }
+    body.night-mode .route-box { background: #282d3b; }
+    .route-box select {
+      width: 100%; padding: 7px; border-radius: 8px; border: 1px solid #dadce0;
+      margin-top: 6px; font-size: 13px; background: #fff; color: #202124;
+    }
+    body.night-mode .route-box select { background: #1e222d; color: #e8eaed; border-color: #3c4043; }
+
+    /* Interactive Map Viewport */
+    #map-container {
+      flex: 1; position: relative; overflow: hidden; cursor: grab; user-select: none;
+    }
+    #map-container:active { cursor: grabbing; }
+    #map-canvas {
+      width: 1600px; height: 1200px; position: absolute; transform-origin: 0 0;
+      transition: filter 0.3s;
+    }
+
+    /* Map Controls */
+    .map-controls {
+      position: absolute; right: 20px; bottom: 28px; display: flex; flex-direction: column; gap: 8px; z-index: 15;
+    }
+    .zoom-btn {
+      width: 40px; height: 40px; border-radius: 8px; border: none; background: #fff;
+      font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      color: #3c4043;
+    }
+    body.night-mode .zoom-btn { background: #282d3b; color: #e8eaed; }
+
+    .legend-box {
+      position: absolute; top: 16px; right: 20px; background: rgba(255,255,255,0.95);
+      padding: 10px 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      font-size: 12px; z-index: 15;
+    }
+    body.night-mode .legend-box { background: rgba(30,34,45,0.95); }
+    .legend-item { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column-reverse; }
+      #sidebar { width: 100%; height: 48vh; }
+      #map-container { height: 52vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Navigation Panel -->
+  <div id="sidebar">
+    <div class="search-header">
+      <div class="search-box">
+        <span style="margin-right:8px;">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search Valdoria locations..." oninput="renderList()" />
+      </div>
+      <div class="controls-row">
+        <button class="pill-btn active" id="btnAll" onclick="setFilter('all')">All Regions</button>
+        <button class="pill-btn" id="btnCamps" onclick="toggleCamps()">⛺ Safe Camps</button>
+        <button class="pill-btn" id="btnNight" onclick="toggleNightMode()">☀️ Day Mode</button>
+      </div>
+    </div>
+
+    <div id="panel-content"></div>
+  </div>
+
+  <!-- Interactive Map Area -->
+  <div id="map-container" id="mapContainer">
+    <div class="legend-box">
+      <strong>Valdoria Threat Index</strong>
+      <div class="legend-item"><span class="dot" style="background:#34a853"></span> Low (Safe Roads)</div>
+      <div class="legend-item"><span class="dot" style="background:#fbbc04"></span> Moderate (Patrolled)</div>
+      <div class="legend-item"><span class="dot" style="background:#ea4335"></span> High (Armed Escort)</div>
+      <div class="legend-item"><span class="dot" style="background:#9c27b0"></span> Extreme (Supernatural)</div>
+    </div>
+
+    <svg id="map-canvas" viewBox="0 0 1600 1200" xmlns="http://w3.org">
+      <!-- Terrain Base -->
+      <rect id="terrainBg" width="1600" height="1200" fill="#e8ece6" />
+
+      <!-- Region Zones (Stylized Google Maps Polygons) -->
+      <!-- North: Eternal Mountains -->
+      <polygon points="350,40 1250,40 1350,300 250,300" fill="#cfd8dc" stroke="#b0bec5" stroke-width="3" />
+      <!-- West: River Valley -->
+      <polygon points="120,310 620,310 600,720 120,720" fill="#dcedc8" stroke="#aed581" stroke-width="3" />
+      <!-- Center: Valdoria Castle -->
+      <polygon points="630,350 980,350 980,680 630,680" fill="#f5e6d3" stroke="#d7ccc8" stroke-width="3" />
+      <!-- East: Nocthar (Forbidden Forest) -->
+      <polygon points="990,310 1480,310 1480,740 990,740" fill="#c8d6c3" stroke="#81c784" stroke-width="3" />
+      <!-- Southwest: Ancient Lands -->
+      <polygon points="140,730 620,730 620,1040 140,1040" fill="#e1d5e7" stroke="#b39ddb" stroke-width="3" />
+      <!-- Southeast: Elarion -->
+      <polygon points="990,750 1460,750 1460,1040 990,1040" fill="#d0e8d0" stroke="#81c784" stroke-width="3" />
+      <!-- South: Supernatural Domains -->
+      <polygon points="480,920 1120,920 1180,1160 420,1160" fill="#d1c4e9" stroke="#7e57c2" stroke-width="4" />
+
+      <!-- Rivers -->
+      <path d="M 480,60 Q 420,350 380,520 T 280,1080" fill="none" stroke="#8ab4f8" stroke-width="18" stroke-linecap="round" />
+      <path d="M 800,515 Q 1080,620 1320,960" fill="none" stroke="#8ab4f8" stroke-width="12" stroke-linecap="round" />
+
+      <!-- Main Highway Roads -->
+      <g id="roads-layer" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round">
+        <path d="M 800,170 L 800,515" /> <!-- North to Center -->
+        <path d="M 380,515 L 800,515" /> <!-- West to Center -->
+        <path d="M 800,515 L 1220,515" /> <!-- Center to East -->
+        <path d="M 800,515 L 400,880" /> <!-- Center to SW -->
+        <path d="M 800,515 L 1220,890" /> <!-- Center to SE -->
+        <path d="M 800,515 L 800,1040" stroke-dasharray="14,10" stroke="#fbbc04" /> <!-- Center to South -->
+      </g>
+
+      <!-- Active GPS Route Highlight -->
+      <path id="active-route" d="" fill="none" stroke="#1a73e8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Region Labels -->
+      <g font-weight="700" fill="#5f6368" font-size="18" text-anchor="middle" letter-spacing="1.5">
+        <text x="800" y="95">MONTANHAS ETERNAS (NORTH)</text>
+        <text x="360" y="360">VALE DOS RIOS (WEST)</text>
+        <text x="805" y="395">CENTRO DO REINO</text>
+        <text x="1235" y="360">NOCTHAR — FLORESTA PROIBIDA</text>
+        <text x="380" y="775">TERRAS ANTIGAS (SW)</text>
+        <text x="1225" y="790">ELARION — REINO ALIADO</text>
+        <text x="800" y="965">DOMÍNIOS SOBRENATURAIS (SOUTH)</text>
+      </g>
+
+      <!-- Markers Layer -->
+      <g id="markers-layer"></g>
+    </svg>
+
+    <div class="map-controls">
+      <button class="zoom-btn" onclick="zoomMap(0.15)">+</button>
+      <button class="zoom-btn" onclick="zoomMap(-0.15)">−</button>
+      <button class="zoom-btn" style="font-size:14px;" onclick="resetView()">⌖</button>
+    </div>
+  </div>
+
+  <script>
+    const LOCATIONS = [
+      {
+        id: "castle",
+        name: "Castelo de Valdoria",
+        region: "Centro do Reino",
+        subplaces: "Colina Real • Vila • Jardins • Praça",
+        x: 800, y: 515,
+        dayDanger: "Low (Level 1)", nightDanger: "Low (Level 2)",
